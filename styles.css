@@ -138,3 +138,43 @@ h3 { font-size: clamp(1.25rem, 2.5vw, 1.85rem); }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
 }
+
+.header-inner nav a, .header-contact { position: relative; }
+.header-inner nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -.35rem;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.header-inner nav a[aria-current="location"] { color: var(--accent); }
+.header-inner nav a[aria-current="location"]::after { transform: scaleX(1); }
+.header-contact[aria-current="location"] { background: #253a2d; border-color: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .header-inner nav a::after { transition: transform 180ms ease; }
+  .header-contact { transition: background-color 180ms ease, border-color 180ms ease; }
+
+  .motion-enabled [data-reveal] {
+    transition: opacity 360ms ease, translate 420ms cubic-bezier(.22, .72, .28, 1);
+  }
+  .motion-enabled [data-reveal="outside"] {
+    opacity: 0;
+    translate: 0 min(1rem, 6%);
+  }
+  .motion-enabled [data-reveal]:focus-within {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+  .motion-enabled [data-hero-entrance]:not(:focus-within) {
+    animation: hero-arrive 580ms cubic-bezier(.22, .72, .28, 1) both;
+  }
+  .motion-enabled .hero-visual[data-hero-entrance] { animation-delay: 100ms; }
+  @keyframes hero-arrive {
+    from { opacity: 0; translate: 0 1rem; }
+    to { opacity: 1; translate: none; }
+  }
+}
