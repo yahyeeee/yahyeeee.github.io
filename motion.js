@@ -88,3 +88,32 @@ window.addEventListener("resize", () => {
   if (observer && observedHeaderHeight !== header.offsetHeight) configureMotion();
   scheduleNavigation();
 });
+
+const heroVisual = document.querySelector(".hero-visual");
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+function resetHeroTilt() {
+  heroVisual.removeAttribute("data-tilting");
+  for (const property of ["--tilt-x", "--tilt-y", "--light-x", "--light-y"]) {
+    heroVisual.style.removeProperty(property);
+  }
+}
+
+heroVisual.addEventListener("pointermove", event => {
+  if (!finePointer.matches || motionPreference.matches || event.pointerType === "touch") return;
+
+  const bounds = heroVisual.getBoundingClientRect();
+  const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+  const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
+
+  heroVisual.setAttribute("data-tilting", "");
+  heroVisual.style.setProperty("--tilt-x", `${(0.5 - y) * 16}deg`);
+  heroVisual.style.setProperty("--tilt-y", `${(x - 0.5) * 20}deg`);
+  heroVisual.style.setProperty("--light-x", `${x * 100}%`);
+  heroVisual.style.setProperty("--light-y", `${y * 100}%`);
+}, { passive: true });
+
+heroVisual.addEventListener("pointerleave", resetHeroTilt);
+heroVisual.addEventListener("pointercancel", resetHeroTilt);
+motionPreference.addEventListener("change", resetHeroTilt);
+finePointer.addEventListener("change", resetHeroTilt);
