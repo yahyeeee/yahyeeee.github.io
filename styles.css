@@ -40,7 +40,9 @@ section[id] { scroll-margin-top: 6rem; }
 .label { color: var(--accent); font-size: .875rem; font-weight: 700; letter-spacing: .035em; }
 .hero .label { display: flex; align-items: center; gap: .65rem; }
 .role-mark { width: 1.3rem; height: 2px; background: var(--accent); }
-.name-line { display: block; }
+.name-word { display: inline-block; white-space: nowrap; }
+#hero-title .name-assembly, #hero-title .name-word { display: block; }
+.name-letter { display: inline-block; }
 .hero h1 { font-size: clamp(3.3rem, 7.35vw, 7rem); margin-top: .9rem; letter-spacing: -.085em; line-height: .94; }
 .hero-role { margin-top: 1.45rem; font-size: clamp(1.2rem, 2.4vw, 1.65rem); font-weight: 650; }
 .hero-description { margin-top: .5rem; color: var(--muted); max-width: 35ch; font-size: 1.075rem; }
@@ -209,14 +211,18 @@ h3 { font-size: clamp(1.25rem, 2.5vw, 1.85rem); }
     animation: hero-arrive 580ms cubic-bezier(.22, .72, .28, 1) both;
   }
   .motion-enabled .hero-visual[data-hero-entrance] { animation-delay: 100ms; }
-  .motion-enabled .hero-copy[data-reveal="inside"] .name-line {
-    animation: name-sweep 640ms cubic-bezier(.22, .72, .28, 1) both;
-    --name-offset: -1.25rem;
+  .name-letter {
+    --from-x: -1.65em;
+    --from-y: 0em;
+    --from-angle: -12deg;
+    animation: assemble-letter 560ms cubic-bezier(.2, .74, .26, 1) both;
+    animation-delay: calc(100ms + var(--letter-index) * 30ms);
   }
-  .motion-enabled .hero-copy[data-reveal="inside"] .name-line + .name-line {
-    --name-offset: 1.5rem;
-    animation-delay: 100ms;
-  }
+  .name-letter:nth-child(4n + 2) { --from-x: 0em; --from-y: -1.1em; --from-angle: 10deg; }
+  .name-letter:nth-child(4n + 3) { --from-x: 1.65em; --from-y: 0em; --from-angle: 12deg; }
+  .name-letter:nth-child(4n + 4) { --from-x: 0em; --from-y: 1.1em; --from-angle: -8deg; }
+  .motion-enabled [data-reveal="outside"] .name-letter { animation-name: none; }
+  .wordmark:focus-visible .name-letter { animation: none; }
   .wordmark .brand-symbol {
     animation: brand-arrive 620ms cubic-bezier(.22, .72, .28, 1);
     transition: transform 220ms ease, box-shadow 220ms ease;
@@ -225,9 +231,10 @@ h3 { font-size: clamp(1.25rem, 2.5vw, 1.85rem); }
     transform: translateY(-2px) rotate(-7deg) scale(1.08);
     box-shadow: 0 0 16px #aef3be55;
   }
-  @keyframes name-sweep {
-    from { opacity: .22; translate: var(--name-offset) 0; }
-    to { opacity: 1; translate: none; }
+  @keyframes assemble-letter {
+    0% { opacity: 0; transform: translate(var(--from-x), var(--from-y)) rotate(var(--from-angle)) scale(.7); }
+    24% { opacity: .85; }
+    100% { opacity: 1; transform: none; }
   }
   @keyframes brand-arrive {
     0% { opacity: .35; rotate: -18deg; scale: .68; }

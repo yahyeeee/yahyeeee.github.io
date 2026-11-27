@@ -11,10 +11,11 @@ contactForm.addEventListener("input", event => {
 
 contactForm.addEventListener("submit", event => {
   event.preventDefault();
+  const sender = contactForm.elements.namedItem("sender");
   const subject = contactForm.elements.namedItem("subject");
   const message = contactForm.elements.namedItem("body");
 
-  for (const field of [subject, message]) {
+  for (const field of [sender, subject, message]) {
     const empty = !field.value.trim();
     field.setCustomValidity(empty ? "Please enter some text." : "");
     if (empty) {
@@ -24,7 +25,8 @@ contactForm.addEventListener("submit", event => {
   }
 
   const encodedSubject = encodeURIComponent(subject.value.trim());
-  const encodedMessage = encodeURIComponent(message.value.trim().replace(/\r?\n/g, "\r\n"));
+  const body = message.value.trim().replace(/\r?\n/g, "\r\n");
+  const encodedMessage = encodeURIComponent(`From: ${sender.value.trim()}\r\n\r\n${body}`);
   window.location.href = `${recipient}?subject=${encodedSubject}&body=${encodedMessage}`;
 });
 
