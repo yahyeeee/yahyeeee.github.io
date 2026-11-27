@@ -1,9 +1,139 @@
-<html>
-
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101513">
+  <meta name="description" content="Yahya Abdulqadir, software engineer and web and app developer. Explore projects in Spring Boot, frontend development, and technical documentation.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Yahya Abdulqadir | Software Engineer">
+  <meta property="og:description" content="Web and app development, selected projects, and the technologies behind them.">
+  <meta property="og:url" content="https://yahyeeee.github.io/">
+  <meta property="og:image" content="https://yahyeeee.github.io/assets/development-workspace.webp">
+  <title>Yahya Abdulqadir | Software Engineer</title>
+  <link rel="icon" href="assets/avatar.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="styles.css">
+</head>
 <body>
-  <h1>YAHYA A.</h1>
-  <p>Welcome to my website!</p>
-  <img src="https://content.codecademy.com/articles/github-pages-via-web-app/happy-ice-cream.gif" />
-</body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="#top" aria-label="Yahya Abdulqadir, home"><span>YA<span class="period">.</span></span> <span class="wordmark-name">Yahya Abdulqadir</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#work">Work</a>
+        <a href="#skills">Skills</a>
+        <a href="#about">About</a>
+      </nav>
+      <a class="header-contact" href="#contact">Contact</a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero shell" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="label"><span class="role-mark" aria-hidden="true"></span> Software Engineer</p>
+        <h1 id="hero-title">Yahya<br>Abdulqadir<span class="period">.</span></h1>
+        <p class="hero-role">Web &amp; App Developer</p>
+        <p class="hero-description">I build responsive web applications and explore mobile development with Flutter.</p>
+        <div class="actions">
+          <a class="button button-primary" href="#work">Explore my work</a>
+          <a class="button button-secondary" href="https://github.com/yahyeeee">GitHub profile</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="assets/development-workspace.webp" alt="Illustration of a code editor on a laptop alongside a mobile app dashboard" width="1200" height="900" fetchpriority="high">
+      </div>
+    </section>
 
+    <section class="work shell section" id="work" aria-labelledby="work-title">
+      <div class="section-heading">
+        <h2 id="work-title">Selected work<span class="period">.</span></h2>
+        <a class="text-link" href="https://github.com/yahyeeee?tab=repositories">All repositories</a>
+      </div>
+      <div class="project-grid">
+        <article class="project project-feature">
+          <div class="project-art spring-art" aria-hidden="true">
+            <div class="mock-window spring-window">
+              <div class="window-bar"><i></i><i></i><i></i></div>
+              <div class="spring-screen">
+                <div class="mock-menu"><span>YA.</span><span>Home &nbsp; Projects &nbsp; Résumé</span></div>
+                <div class="spring-screen-body">
+                  <div><span class="mock-eyebrow">PERSONAL PORTFOLIO</span><strong>Good software starts with a clear idea.</strong><span class="mock-button">View projects</span></div>
+                  <div class="mock-code"><span></span><span></span><span></span><span></span><span></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="project-body">
+            <p class="label">Java web application</p>
+            <h3>Spring Boot Portfolio</h3>
+            <p>A server-rendered portfolio with pages for projects, a résumé, and contact information. Spring MVC handles routing, and Thymeleaf provides reusable page layouts.</p>
+            <ul class="tags" aria-label="Technologies"><li>Java</li><li>Spring Boot</li><li>Thymeleaf</li><li>Bootstrap</li></ul>
+            <a class="text-link" href="https://github.com/yahyeeee/my-portfolio">View repository <span class="sr-only">for Spring Boot Portfolio</span></a>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project-art animation-art" aria-hidden="true">
+            <div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div>
+            <div class="mock-window animation-window">
+              <div class="window-bar"><i></i><i></i><i></i></div>
+              <div class="animation-screen"><span class="mock-eyebrow">HTML &amp; CSS</span><strong>Animated<br>Portfolio</strong><span class="mock-rule"></span></div>
+            </div>
+          </div>
+          <div class="project-body">
+            <p class="label">Frontend development</p>
+            <h3>Animated Portfolio</h3>
+            <p>A responsive portfolio demo with CSS animations and a mobile navigation menu.</p>
+            <ul class="tags" aria-label="Technologies"><li>HTML</li><li>CSS</li><li>Responsive design</li></ul>
+            <a class="text-link" href="https://github.com/yahyeeee/Demo-Portfolio">View repository <span class="sr-only">for Animated Portfolio</span></a>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project-art docs-art" aria-hidden="true">
+            <div class="mock-window docs-window">
+              <div class="window-bar"><i></i><i></i><i></i></div>
+              <div class="docs-screen">
+                <div class="docs-nav"><span>Windows</span><span>macOS</span><span>Linux</span></div>
+                <div class="docs-page"><span class="mock-eyebrow">DOCUMENTATION</span><strong>OS Troubleshooting</strong><span class="mock-rule"></span><span class="mock-rule short"></span><code>$ ping example.com</code></div>
+              </div>
+            </div>
+          </div>
+          <div class="project-body">
+            <p class="label">Technical documentation</p>
+            <h3>OS Troubleshooting Guide</h3>
+            <p>A responsive reference for common Windows, macOS, and Linux problems, with a table of contents and command examples.</p>
+            <ul class="tags" aria-label="Technologies"><li>HTML</li><li>CSS</li><li>Technical writing</li></ul>
+            <a class="text-link" href="https://github.com/yahyeeee/Demo-of-Technical-Documentation-Page">View repository <span class="sr-only">for OS Troubleshooting Guide</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="skills shell section" id="skills" aria-labelledby="skills-title">
+      <div class="section-heading"><h2 id="skills-title">Tools I work with<span class="period">.</span></h2></div>
+      <div class="skill-grid">
+        <div><h3>Frontend</h3><ul class="tags"><li>JavaScript</li><li>React</li><li>HTML</li><li>CSS</li><li>Bootstrap</li></ul></div>
+        <div><h3>Backend</h3><ul class="tags"><li>Node.js</li><li>Java</li><li>Spring Boot</li><li>Python</li></ul></div>
+        <div><h3>Mobile &amp; tools</h3><ul class="tags"><li>Flutter</li><li>Git</li><li>GitHub</li></ul></div>
+      </div>
+    </section>
+
+    <section class="about shell section" id="about" aria-labelledby="about-title">
+      <div class="about-heading"><img src="assets/avatar.jpg" alt="" width="82" height="82" loading="lazy"><h2 id="about-title">About me<span class="period">.</span></h2></div>
+      <div class="about-copy">
+        <p>I’m Yahya Abdulqadir, a software engineer based in Dire Dawa, Ethiopia. My work ranges from responsive interfaces and server-rendered pages to full-stack prototypes.</p>
+        <p>I also build practical examples that make web development concepts easier to learn and explain.</p>
+      </div>
+    </section>
+
+    <section class="contact shell" id="contact" aria-labelledby="contact-title">
+      <div class="contact-inner">
+        <div><h2 id="contact-title">Let’s connect<span class="period">.</span></h2><p>Find my work and activity on GitHub.</p></div>
+        <a class="button button-primary" href="https://github.com/yahyeeee">Find me on GitHub</a>
+      </div>
+    </section>
+  </main>
+  <footer class="shell site-footer"><span>Yahya Abdulqadir</span><a href="#top">Back to top</a></footer>
+</body>
 </html>
