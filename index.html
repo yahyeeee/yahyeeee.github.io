@@ -12,14 +12,15 @@
   <meta property="og:image" content="https://yahyeeee.github.io/assets/development-workspace.webp">
   <title>Yahya Abdulqadir | Software Engineer</title>
   <link rel="icon" href="assets/avatar.jpg" type="image/jpeg">
-  <link rel="stylesheet" href="styles.css?v=motion">
+  <link rel="stylesheet" href="styles.css?v=side-motion">
   <script src="motion.js" defer></script>
+  <script src="contact.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="wordmark" href="#top" aria-label="Yahya Abdulqadir, home"><span>YA<span class="period">.</span></span> <span class="wordmark-name">Yahya Abdulqadir</span></a>
+      <a class="wordmark" href="#top" aria-label="Yahya Abdulqadir, home"><span class="brand-symbol" aria-hidden="true">YA<span class="period">.</span></span> <span class="wordmark-name">Yahya Abdulqadir</span></a>
       <nav aria-label="Main navigation">
         <a href="#work">Work</a>
         <a href="#skills">Skills</a>
@@ -30,9 +31,9 @@
   </header>
   <main id="main">
     <section class="hero shell" id="top" aria-labelledby="hero-title">
-      <div class="hero-copy" data-reveal>
+      <div class="hero-copy" data-reveal data-slide="left">
         <p class="label"><span class="role-mark" aria-hidden="true"></span> Software Engineer</p>
-        <h1 id="hero-title">Yahya<br>Abdulqadir<span class="period">.</span></h1>
+        <h1 id="hero-title"><span class="name-line">Yahya</span><span class="name-line">Abdulqadir<span class="period">.</span></span></h1>
         <p class="hero-role">Web &amp; App Developer</p>
         <p class="hero-description">I build responsive web applications and explore mobile development with Flutter.</p>
         <div class="actions">
@@ -40,18 +41,18 @@
           <a class="button button-secondary" href="https://github.com/yahyeeee">GitHub profile</a>
         </div>
       </div>
-      <div class="hero-visual" data-reveal>
+      <div class="hero-visual" data-reveal data-slide="right">
         <img src="assets/development-workspace.webp" alt="Illustration of a code editor on a laptop alongside a mobile app dashboard" width="1200" height="900" fetchpriority="high">
       </div>
     </section>
 
     <section class="work shell section" id="work" aria-labelledby="work-title">
-      <div class="section-heading" data-reveal>
+      <div class="section-heading" data-reveal data-slide="left">
         <h2 id="work-title">Selected work<span class="period">.</span></h2>
         <a class="text-link" href="https://github.com/yahyeeee?tab=repositories">All repositories</a>
       </div>
       <div class="project-grid">
-        <article class="project project-feature" data-reveal>
+        <article class="project project-feature" data-reveal data-slide="right">
           <div class="project-art spring-art" aria-hidden="true">
             <div class="mock-window spring-window">
               <div class="window-bar"><i></i><i></i><i></i></div>
@@ -73,7 +74,7 @@
           </div>
         </article>
 
-        <article class="project" data-reveal>
+        <article class="project" data-reveal data-slide="left">
           <div class="project-art animation-art" aria-hidden="true">
             <div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div>
             <div class="mock-window animation-window">
@@ -90,7 +91,7 @@
           </div>
         </article>
 
-        <article class="project" data-reveal>
+        <article class="project" data-reveal data-slide="right">
           <div class="project-art docs-art" aria-hidden="true">
             <div class="mock-window docs-window">
               <div class="window-bar"><i></i><i></i><i></i></div>
@@ -112,29 +113,46 @@
     </section>
 
     <section class="skills shell section" id="skills" aria-labelledby="skills-title">
-      <div class="section-heading" data-reveal><h2 id="skills-title">Tools I work with<span class="period">.</span></h2></div>
+      <div class="section-heading" data-reveal data-slide="left"><h2 id="skills-title">Tools I work with<span class="period">.</span></h2></div>
       <div class="skill-grid">
-        <div data-reveal><h3>Frontend</h3><ul class="tags"><li>JavaScript</li><li>React</li><li>HTML</li><li>CSS</li><li>Bootstrap</li></ul></div>
-        <div data-reveal><h3>Backend</h3><ul class="tags"><li>Node.js</li><li>Java</li><li>Spring Boot</li><li>Python</li></ul></div>
-        <div data-reveal><h3>Mobile &amp; tools</h3><ul class="tags"><li>Flutter</li><li>Git</li><li>GitHub</li></ul></div>
+        <div data-reveal data-slide="left"><h3>Frontend</h3><ul class="tags"><li>JavaScript</li><li>React</li><li>HTML</li><li>CSS</li><li>Bootstrap</li></ul></div>
+        <div data-reveal data-slide="right"><h3>Backend</h3><ul class="tags"><li>Node.js</li><li>Java</li><li>Spring Boot</li><li>Python</li></ul></div>
+        <div data-reveal data-slide="left"><h3>Mobile &amp; tools</h3><ul class="tags"><li>Flutter</li><li>Git</li><li>GitHub</li></ul></div>
       </div>
     </section>
 
     <section class="about shell section" id="about" aria-labelledby="about-title">
-      <div class="about-heading" data-reveal><img src="assets/avatar.jpg" alt="" width="82" height="82" loading="lazy"><h2 id="about-title">About me<span class="period">.</span></h2></div>
-      <div class="about-copy" data-reveal>
+      <div class="about-heading" data-reveal data-slide="left"><img src="assets/avatar.jpg" alt="" width="82" height="82" loading="lazy"><h2 id="about-title">About me<span class="period">.</span></h2></div>
+      <div class="about-copy" data-reveal data-slide="right">
         <p>I’m Yahya Abdulqadir, a software engineer based in Dire Dawa, Ethiopia. My work ranges from responsive interfaces and server-rendered pages to full-stack prototypes.</p>
         <p>I also build practical examples that make web development concepts easier to learn and explain.</p>
       </div>
     </section>
 
     <section class="contact shell" id="contact" aria-labelledby="contact-title">
-      <div class="contact-inner" data-reveal>
-        <div><h2 id="contact-title">Let’s connect<span class="period">.</span></h2><p>Find my work and activity on GitHub.</p></div>
-        <a class="button button-primary" href="https://github.com/yahyeeee">Find me on GitHub</a>
+      <div class="contact-inner">
+        <div class="contact-intro" data-reveal data-slide="left">
+          <h2 id="contact-title">Let’s connect<span class="period">.</span></h2>
+          <p>Have a project idea or a question about my work? Write to me by email.</p>
+          <a class="text-link contact-address" href="mailto:yhyeeee45@gmail.com">yhyeeee45@gmail.com</a>
+          <button class="button button-secondary copy-email" type="button" hidden>Copy email</button>
+          <p class="contact-status" role="status" id="copy-status"></p>
+        </div>
+        <form class="contact-form" action="mailto:yhyeeee45@gmail.com" method="get" data-reveal data-slide="right">
+          <div>
+            <label for="email-subject">Subject</label>
+            <input id="email-subject" name="subject" type="text" maxlength="120" placeholder="What’s your message about?" required>
+          </div>
+          <div>
+            <label for="email-message">Message</label>
+            <textarea id="email-message" name="body" rows="5" maxlength="2000" placeholder="Tell me about your idea or question." required></textarea>
+          </div>
+          <button class="button button-primary" type="submit" aria-describedby="contact-help">Open email draft</button>
+          <p id="contact-help">Your email app opens with the subject and message filled in. Send the draft from there.</p>
+        </form>
       </div>
     </section>
   </main>
-  <footer class="shell site-footer"><span>Yahya Abdulqadir</span><a href="#top">Back to top</a></footer>
+  <footer class="shell site-footer" data-reveal data-slide="left"><span>Yahya Abdulqadir</span><a href="#top">Back to top</a></footer>
 </body>
 </html>
