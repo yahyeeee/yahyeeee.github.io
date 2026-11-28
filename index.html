@@ -12,13 +12,13 @@
   <meta property="og:image" content="https://yahyeeee.github.io/assets/desk-photo.webp">
   <title>Yahya Abdulqadir | Software Engineer</title>
   <link rel="icon" href="assets/avatar.jpg" type="image/jpeg">
-  <link rel="stylesheet" href="styles.css?v=desk-photo">
+  <link rel="stylesheet" href="styles.css?v=workspace-orbit">
   <script src="projects.js" defer></script>
   <script src="project-cards.js" defer></script>
   <script src="motion.js?v=orbit-scene" defer></script>
   <script src="contact.js?v=full-name" defer></script>
   <script src="workspace-effects.js?v=desk-turntable" defer></script>
-  <script src="desk-turntable.js?v=desk-photo" defer></script>
+  <script src="desk-orbit.js" defer></script>
 </head>
 <body>
   <canvas class="page-network" aria-hidden="true"></canvas>
@@ -50,26 +50,21 @@
         <div class="workspace-stage desk-stage" id="desk-visual">
           <img class="desk-photo" src="assets/desk-photo.webp" width="2000" height="1333" fetchpriority="high"
             alt="An open laptop, a notebook and pen, and a cup of black coffee on a wooden desk">
-          <video class="desk-video" poster="assets/desk-workspace.webp" preload="none" width="768" height="512" hidden
-            muted playsinline aria-label="A laptop on a foldable stand, an open notebook, and a cup of coffee on a wood desk">
-            <source data-src="assets/desk-turntable.mp4" type="video/mp4">
-          </video>
+          <canvas class="desk-canvas" role="region" tabindex="0" aria-label="Interactive 3D workspace"
+            aria-describedby="desk-status" hidden></canvas>
           <div class="coffee-steam" aria-hidden="true" hidden><span></span><span></span><span></span></div>
         </div>
         <figcaption>
           <div class="desk-controls" hidden>
             <button class="workspace-toggle" type="button" data-desk-play>Play 360°</button>
             <button class="workspace-toggle" type="button" data-desk-back>Show back</button>
-            <div class="desk-slider">
-              <label for="desk-angle">Rotation</label>
-              <input id="desk-angle" type="range" min="0" max="360" step="7.5" value="0">
-              <output for="desk-angle" aria-live="off">0°</output>
-            </div>
+            <button class="workspace-toggle" type="button" data-desk-front>Show front</button>
           </div>
           <div class="workspace-caption">
             <button class="workspace-toggle" type="button" aria-controls="desk-visual" data-desk-view hidden>360° view</button>
             <button class="workspace-toggle" type="button" aria-pressed="true" data-workspace-motion hidden>Motion effects</button>
           </div>
+          <p class="desk-status" id="desk-status" data-desk-status aria-live="polite" hidden>Click the workspace or choose 360° view to rotate it.</p>
         </figcaption>
       </figure>
     </section>
