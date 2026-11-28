@@ -9,17 +9,18 @@
   <meta property="og:title" content="Yahya Abdulqadir | Software Engineer">
   <meta property="og:description" content="Web and app development, selected projects, and the technologies behind them.">
   <meta property="og:url" content="https://yahyeeee.github.io/">
-  <meta property="og:image" content="https://yahyeeee.github.io/assets/development-workspace.webp">
+  <meta property="og:image" content="https://yahyeeee.github.io/assets/workspace-photo.jpg">
   <title>Yahya Abdulqadir | Software Engineer</title>
   <link rel="icon" href="assets/avatar.jpg" type="image/jpeg">
-  <link rel="stylesheet" href="styles.css?v=project-catalog">
+  <link rel="stylesheet" href="styles.css?v=workspace-network">
   <script src="projects.js" defer></script>
   <script src="project-cards.js" defer></script>
   <script src="motion.js?v=orbit-scene" defer></script>
   <script src="contact.js?v=full-name" defer></script>
-  <script src="orbit.js?v=device-spacing" defer></script>
+  <script src="workspace-effects.js" defer></script>
 </head>
 <body>
+  <canvas class="page-network" aria-hidden="true"></canvas>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="shell header-inner">
@@ -45,20 +46,14 @@
         </div>
       </div>
       <figure class="hero-visual" data-reveal data-slide="right">
-        <div class="orbit-stage">
-          <img src="assets/development-workspace.webp" alt="A laptop, smartphone, and floating code symbol" width="1200" height="900" fetchpriority="high">
-          <canvas role="img" aria-label="3D laptop, smartphone, code tile, and reflective spheres. Use the rotation slider to see their backs."></canvas>
+        <div class="workspace-stage">
+          <div class="workspace-frame">
+            <img src="assets/workspace-photo.jpg" alt="Laptop displaying code on a dark desk beside a mug and notebook" width="1440" height="960" fetchpriority="high">
+          </div>
         </div>
-        <figcaption class="orbit-controls" hidden>
-          <div class="orbit-actions">
-            <button class="orbit-button" type="button" data-play-orbit>Play 360°</button>
-            <button class="orbit-button" type="button" data-show-back>Show back</button>
-          </div>
-          <div class="orbit-range">
-            <label for="orbit-angle">Rotation</label>
-            <input id="orbit-angle" type="range" min="0" max="360" step="1" value="0">
-            <output for="orbit-angle" aria-live="off">0°</output>
-          </div>
+        <figcaption class="workspace-caption">
+          <a href="https://unsplash.com/photos/laptop-with-code-on-dark-desk-3JTi3cg1s0Y">Photo by Nat on Unsplash</a>
+          <button class="workspace-toggle" type="button" aria-pressed="true" hidden>Motion effects</button>
         </figcaption>
       </figure>
     </section>
