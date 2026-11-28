@@ -33,7 +33,7 @@
       return result;
     }
     const scale = (x, y, z) => [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1];
-    const radians = angle => angle * Math.PI / 120;
+    const radians = angle => angle * Math.PI / 180;
     function rotate(axis, angle) {
       const c = Math.cos(radians(angle));
       const s = Math.sin(radians(angle));
