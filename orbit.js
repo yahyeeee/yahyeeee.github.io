@@ -11,76 +11,8 @@
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
   function createRenderer() {
-    const gl = canvas.getContext("webgl", { antialias: true, alpha: false });
-    if (!gl) throw new Error("WebGL unavailable");
-
-    const vertexSource = `
-      attribute vec3 aPosition, aNormal;
-      uniform mat4 uModel, uViewProjection;
-      varying vec3 vPosition, vNormal, vLocal;
-      void main() {
-        vec4 world = uModel * vec4(aPosition, 1.0);
-        vPosition = world.xyz;
-        vNormal = normalize(mat3(uModel) * aNormal);
-        vLocal = aPosition;
-        gl_Position = uViewProjection * world;
-      }`;
-
-    const fragmentSource = `
-      precision mediump float;
-      uniform vec3 uColor, uEye;
-      uniform float uMode, uGloss, uGlow;
-      varying vec3 vPosition, vNormal, vLocal;
-      void main() {
-        if (uMode > 1.5) {
-          float radius = length(vLocal.xz) * 2.0;
-          float alpha = (1.0 - smoothstep(0.12, 1.0, radius)) * uGloss;
-          gl_FragColor = vec4(0.009, 0.020, 0.017, alpha);
-        } else if (uMode > 0.5) {
-          float wash = exp(-dot(vPosition.xz, vPosition.xz) * 0.06);
-          float pool = exp(-pow(length(vPosition.xz - vec2(1.1, -1.4)), 2.0) * 0.28);
-          vec3 color = vec3(0.023, 0.044, 0.041) + wash * vec3(0.060, 0.109, 0.083);
-          gl_FragColor = vec4(color + pool * vec3(0.020, 0.050, 0.034), 1.0);
-        } else {
-          vec3 n = normalize(vNormal);
-          vec3 view = normalize(uEye - vPosition);
-          vec3 key = normalize(vec3(-0.48, 0.83, 0.58));
-          vec3 rim = normalize(vec3(0.69, 0.32, -0.67));
-          float diffuse = max(dot(n, key), 0.0);
-          float edge = max(dot(n, rim), 0.0);
-          float shine = pow(max(dot(view, reflect(-key, n)), 0.0), 32.0) * uGloss;
-          float fresnel = pow(1.0 - max(dot(n, view), 0.0), 3.0) * uGloss;
-          vec3 base = uColor * (0.42 + 0.68 * diffuse);
-          vec3 reflected = vec3(0.44, 0.85, 0.65) * (0.23 * edge + 0.26 * fresnel);
-          vec3 light = vec3(0.84, 0.99, 0.91) * shine;
-          gl_FragColor = vec4(mix(base + reflected + light, uColor, uGlow), 1.0);
-        }
-      }`;
-
-    function compile(type, source) {
-      const shader = gl.createShader(type);
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
-      return shader;
-    }
-
-    const program = gl.createProgram();
-    gl.attachShader(program, compile(gl.VERTEX_SHADER, vertexSource));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragmentSource));
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
-    gl.useProgram(program);
-    gl.enable(gl.DEPTH_TEST);
-
-    const uniforms = Object.fromEntries(
-      ["Model", "ViewProjection", "Color", "Eye", "Mode", "Gloss", "Glow"]
-        .map(name => [name, gl.getUniformLocation(program, "u" + name)])
-    );
-    const position = gl.getAttribLocation(program, "aPosition");
-    const normal = gl.getAttribLocation(program, "aNormal");
-    gl.enableVertexAttribArray(position);
-    gl.enableVertexAttribArray(normal);
+    const context = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
+    if (!context) throw new Error("Canvas rendering unavailable");
 
     const identity = () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
     function multiply(a, b) {
@@ -101,7 +33,7 @@
       return result;
     }
     const scale = (x, y, z) => [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1];
-    const radians = angle => angle * Math.PI / 180;
+    const radians = angle => angle * Math.PI / 120;
     function rotate(axis, angle) {
       const c = Math.cos(radians(angle));
       const s = Math.sin(radians(angle));
@@ -128,12 +60,7 @@
       return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];
     }
 
-    function mesh(vertices) {
-      const buffer = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
-      return { buffer, count: vertices.length / 6 };
-    }
+    const mesh = vertices => ({ vertices: new Float32Array(vertices) });
     const triangle = (vertices, a, b, c, n) => vertices.push(...a, ...n, ...b, ...n, ...c, ...n);
     function quad(vertices, a, b, c, d, n) {
       triangle(vertices, a, b, c, n);
@@ -142,7 +69,7 @@
     function shellMesh(radius) {
       const outline = [];
       for (const [cx, cy, start] of [[.5-radius,.5-radius,0],[-.5+radius,.5-radius,90],[-.5+radius,-.5+radius,180],[.5-radius,-.5+radius,270]]) {
-        const segments = radius ? 5 : 0;
+        const segments = radius ? 3 : 0;
         for (let i = 0; i <= segments; i++) {
           const theta = radians(start + (segments ? i * 90 / segments : 0));
           outline.push([cx + radius * Math.cos(theta), cy + radius * Math.sin(theta)]);
@@ -161,12 +88,12 @@
     function sphereMesh() {
       const vertices = [];
       function point(latitude, longitude) {
-        const theta = latitude * Math.PI / 18;
-        const phi = longitude * 2 * Math.PI / 26;
+        const theta = latitude * Math.PI / 12;
+        const phi = longitude * 2 * Math.PI / 18;
         return [Math.sin(theta) * Math.cos(phi), Math.cos(theta), Math.sin(theta) * Math.sin(phi)];
       }
-      for (let row = 0; row < 18; row++) {
-        for (let column = 0; column < 26; column++) {
+      for (let row = 0; row < 12; row++) {
+        for (let column = 0; column < 18; column++) {
           const a = point(row,column), b = point(row+1,column), c = point(row+1,column+1), d = point(row,column+1);
           for (const p of [a, b, c, a, c, d]) vertices.push(...p, ...p);
         }
@@ -174,33 +101,117 @@
       return mesh(vertices);
     }
 
-    const floorVertices = [];
-    quad(floorVertices, [-.5,0,-.5], [-.5,0,.5], [.5,0,.5], [.5,0,-.5], [0,1,0]);
-    const floor = mesh(floorVertices);
     const box = shellMesh(0), roundedBox = shellMesh(.10), sphere = sphereMesh();
     const material = {
       graphite:[.21,.27,.27], metal:[.45,.53,.52], black:[.034,.061,.062], glass:[.045,.107,.090],
       mint:[.37,.94,.64], sage:[.22,.52,.34], teal:[.15,.34,.28], violet:[.43,.37,.65], pale:[.62,.74,.69]
     };
-    let currentMesh;
-    function draw(shape, model, color, gloss = .42, glow = 0, mode = 0) {
-      if (shape !== currentMesh) {
-        gl.bindBuffer(gl.ARRAY_BUFFER, shape.buffer);
-        gl.vertexAttribPointer(position, 3, gl.FLOAT, false, 24, 0);
-        gl.vertexAttribPointer(normal, 3, gl.FLOAT, false, 24, 12);
-        currentMesh = shape;
+    let viewProjection, eye, image, depth, width, height;
+    const light = normalize([-.48,.83,.58]);
+    const rim = normalize([.69,.32,-.67]);
+
+    function project(matrix, x, y, z) {
+      const w = matrix[3]*x + matrix[7]*y + matrix[11]*z + matrix[15];
+      return [
+        (1 + (matrix[0]*x + matrix[4]*y + matrix[8]*z + matrix[12])/w) * width/2,
+        (1 - (matrix[1]*x + matrix[5]*y + matrix[9]*z + matrix[13])/w) * height/2,
+        (matrix[2]*x + matrix[6]*y + matrix[10]*z + matrix[14])/w
+      ];
+    }
+
+    function rasterize(a,b,c,color) {
+      const x0 = Math.max(0,Math.floor(Math.min(a[0],b[0],c[0])));
+      const x1 = Math.min(width-1,Math.ceil(Math.max(a[0],b[0],c[0])));
+      const y0 = Math.max(0,Math.floor(Math.min(a[1],b[1],c[1])));
+      const y1 = Math.min(height-1,Math.ceil(Math.max(a[1],b[1],c[1])));
+      if (x1 < x0 || y1 < y0) return;
+
+      const divisor = (b[1]-c[1])*(a[0]-c[0]) + (c[0]-b[0])*(a[1]-c[1]);
+      if (Math.abs(divisor)<.001) return;
+
+      const stepA=(b[1]-c[1])/divisor, stepB=(c[1]-a[1])/divisor;
+      const data=image.data;
+      for (let y=y0;y<=y1;y++) {
+        let weightA=((b[1]-c[1])*(x0+.5-c[0])+(c[0]-b[0])*(y+.5-c[1]))/divisor;
+        let weightB=((c[1]-a[1])*(x0+.5-c[0])+(a[0]-c[0])*(y+.5-c[1]))/divisor;
+        for (let x=x0;x<=x1;x++,weightA+=stepA,weightB+=stepB) {
+          const weightC=1-weightA-weightB;
+          if (weightA<-.0001 || weightB<-.0001 || weightC<-.0001) continue;
+          const z=weightA*a[2]+weightB*b[2]+weightC*c[2];
+          const index=y*width+x;
+          if (z>=depth[index]) continue;
+          depth[index]=z;
+          const pixel=index*4;
+          data[pixel]=color[0];
+          data[pixel+1]=color[1];
+          data[pixel+2]=color[2];
+        }
       }
-      gl.uniformMatrix4fv(uniforms.Model, false, model);
-      gl.uniform3fv(uniforms.Color, color);
-      gl.uniform1f(uniforms.Gloss, gloss);
-      gl.uniform1f(uniforms.Glow, glow);
-      gl.uniform1f(uniforms.Mode, mode);
-      gl.drawArrays(gl.TRIANGLES, 0, shape.count);
+    }
+
+    function draw(shape,model,color,gloss=.42,glow=0) {
+      const matrix=multiply(viewProjection,model);
+      const view=normalize(eye.map((coordinate,i)=>coordinate-model[12+i]));
+      const vertices=shape.vertices;
+      for (let i=0;i<vertices.length;i+=18) {
+        const nx=vertices[i+3]+vertices[i+9]+vertices[i+15];
+        const ny=vertices[i+4]+vertices[i+10]+vertices[i+16];
+        const nz=vertices[i+5]+vertices[i+11]+vertices[i+17];
+        const normal=normalize([
+          model[0]*nx+model[4]*ny+model[8]*nz,
+          model[1]*nx+model[5]*ny+model[9]*nz,
+          model[2]*nx+model[6]*ny+model[10]*nz
+        ]);
+        const facing=dot(normal,view);
+        if (facing<-.03) continue;
+
+        const diffuse=Math.max(dot(normal,light),0);
+        const edge=Math.max(dot(normal,rim),0);
+        const reflect=normal.map((component,index)=>2*diffuse*component-light[index]);
+        const shine=Math.pow(Math.max(dot(reflect,view),0),32)*gloss;
+        const fresnel=Math.pow(1-Math.max(facing,0),3)*gloss;
+        const reflected=.23*edge+.26*fresnel;
+        const shaded=color.map((channel,index)=>
+          255*((channel*(.42+.68*diffuse)+[.44,.85,.65][index]*reflected+[.84,.99,.91][index]*shine)*(1-glow)+channel*glow)
+        );
+        rasterize(project(matrix,vertices[i],vertices[i+1],vertices[i+2]),
+          project(matrix,vertices[i+6],vertices[i+7],vertices[i+8]),
+          project(matrix,vertices[i+12],vertices[i+13],vertices[i+14]), shaded);
+      }
+    }
+
+    function paintBackdrop(shadows,angle) {
+      const wash=context.createRadialGradient(width*.58,height*.58,0,width*.56,height*.60,width*.76);
+      wash.addColorStop(0,"#263f35");
+      wash.addColorStop(.52,"#122c23");
+      wash.addColorStop(1,"#071612");
+      context.fillStyle=wash;
+      context.fillRect(0,0,width,height);
+
+      for (const [model,w,d,strength] of shadows) {
+        const y=model[13];
+        const center=translation(model[12]+y*.39,0,model[14]-y*.28);
+        const ellipse=multiply(viewProjection,turn(center,"y",angle-15));
+        const [cx,cy]=project(ellipse,0,0,0);
+        const [rx,ry]=project(ellipse,w/2,0,0);
+        const [dx,dy]=project(ellipse,0,0,d/2);
+        context.save();
+        context.transform(rx-cx,ry-cy,dx-cx,dy-cy,cx,cy);
+        const shadow=context.createRadialGradient(0,0,.1,0,0,1);
+        shadow.addColorStop(0,"rgba(0, 7, 5, "+strength+")");
+        shadow.addColorStop(1,"rgba(0, 7, 5, 0)");
+        context.fillStyle=shadow;
+        context.fillRect(-1,-1,2,2);
+        context.restore();
+      }
+      image=context.getImageData(0,0,width,height);
+      depth.fill(Infinity);
     }
     const offset = (parent, x, y, z) => multiply(parent, translation(x, y, z));
     const turn = (parent, axis, angle) => multiply(parent, rotate(axis, angle));
     function part(parent, x, y, z, w, h, d, color, shape = box, gloss = .42, glow = 0) {
-      draw(shape, multiply(offset(parent,x,y,z), scale(w,h,d)), color, gloss, glow);
+      const geometry = shape === roundedBox && Math.min(w,h) < .08 ? box : shape;
+      draw(geometry, multiply(offset(parent,x,y,z), scale(w,h,d)), color, gloss, glow);
     }
     function line(parent, x1, y1, x2, y2, z, thickness, color) {
       const dx = x2 - x1, dy = y2 - y1;
@@ -284,23 +295,19 @@
     }
 
     function render(angle, time) {
-      const pixelRatio = Math.min(devicePixelRatio || 1, 2);
-      const width = Math.round(canvas.clientWidth * pixelRatio);
-      const height = Math.round(canvas.clientHeight * pixelRatio);
+      const pixelRatio=Math.min(devicePixelRatio || 1, 1.5, 580/Math.max(1, canvas.clientWidth));
+      width=Math.round(canvas.clientWidth*pixelRatio);
+      height=Math.round(canvas.clientHeight*pixelRatio);
       if (!width || !height) return;
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
+      if (canvas.width!==width || canvas.height!==height || !depth) {
+        canvas.width=width;
+        canvas.height=height;
+        depth=new Float32Array(width*height);
       }
 
-      gl.viewport(0,0,width,height);
-      gl.clearColor(.024,.045,.042,1);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      const aspect = width / height;
-      const distance = Math.max(6.85, 8.8 / aspect);
-      const eye = [0,3.18,distance];
-      gl.uniformMatrix4fv(uniforms.ViewProjection,false,multiply(perspective(aspect),lookAt(eye,[0,1.02,0])));
-      gl.uniform3fv(uniforms.Eye,eye);
+      const aspect=width/height;
+      eye=[0,3.18,Math.max(6.85,8.8/aspect)];
+      viewProjection=multiply(perspective(aspect),lookAt(eye,[0,1.02,0]));
 
       const world = rotate("y",angle - 15);
       const laptopRoot = turn(offset(world,-.74,.31 + Math.sin(time*.95)*.04,-.08),"y",8);
@@ -312,25 +319,15 @@
         [offset(world,-.98,.20+.08*Math.sin(time*1.6+2),1.25),.115,[.33,.61,.48]]
       ];
 
-      draw(floor,multiply(translation(0,-.012,0),scale(48,1,48)),[0,0,0],0,0,1);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-      gl.depthMask(false);
-      const shadows = [[laptopRoot,3.4,2.05,.66],[phoneRoot,1.14,.91,.47],[tileRoot,1.22,.96,.22],
+      const shadows=[[laptopRoot,3.4,2.05,.66],[phoneRoot,1.14,.91,.47],[tileRoot,1.22,.96,.22],
         ...orbs.map(([model,radius])=>[model,radius*5,radius*4,.42])];
-      shadows.forEach(([model,w,d,strength]) => {
-        const y = model[13];
-        const position = translation(model[12]+y*.39,-.006,model[14]-y*.28);
-        const ellipse = multiply(turn(position,"y",angle-15),scale(w,1,d));
-        draw(floor,ellipse,[0,0,0],strength,0,2);
-      });
-      gl.depthMask(true);
-      gl.disable(gl.BLEND);
+      paintBackdrop(shadows,angle);
 
       laptop(laptopRoot);
       phone(phoneRoot);
       tile(tileRoot);
       for (const [model,radius,color] of orbs) part(model,0,0,0,radius,radius,radius,color,sphere,.76);
+      context.putImageData(image,0,0);
     }
 
     return render;
@@ -423,7 +420,7 @@
     }, { threshold: .45 }).observe(stage);
   }
   reducedMotion.addEventListener("change", () => { if (reducedMotion.matches) stop(); });
-  canvas.addEventListener("webglcontextlost", () => {
+  canvas.addEventListener("contextlost", () => {
     stop();
     controls.hidden = true;
     stage.classList.remove("orbit-ready");
