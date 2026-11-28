@@ -3,8 +3,7 @@
 (() => {
   const canvas = document.querySelector(".page-network");
   const context = canvas.getContext("2d");
-  const stage = document.querySelector(".workspace-stage");
-  const toggle = document.querySelector(".workspace-toggle");
+  const toggle = document.querySelector("[data-workspace-motion]");
   const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
   const preferenceKey = "portfolio-motion-effects";
@@ -109,16 +108,9 @@
     if (context && !frame && enabled) frame = requestAnimationFrame(step);
   }
 
-  function resetPhoto() {
-    stage.removeAttribute("data-tilting");
-    for (const name of ["--photo-x", "--photo-y", "--photo-scale", "--shine-x", "--shine-y"]) {
-      stage.style.removeProperty(name);
-    }
-  }
-
   function configureEffects() {
     enabled = userEnabled && !motionPreference.matches && finePointer.matches;
-    toggle.hidden = motionPreference.matches || !finePointer.matches;
+    toggle.hidden = motionPreference.matches;
     toggle.setAttribute("aria-pressed", String(userEnabled));
 
     if (!enabled) {
@@ -126,7 +118,6 @@
       frame = 0;
       Object.assign(current, origin);
       Object.assign(target, origin);
-      resetPhoto();
       renderNetwork();
     }
   }
@@ -145,26 +136,7 @@
   }, { passive: true });
 
   document.documentElement.addEventListener("pointerleave", recenterNetwork);
-  window.addEventListener("blur", () => {
-    resetPhoto();
-    recenterNetwork();
-  });
-
-  stage.addEventListener("pointermove", event => {
-    if (!enabled || event.pointerType === "touch") return;
-    const rect = stage.getBoundingClientRect();
-    const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-    const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-    stage.style.setProperty("--photo-x", `${(0.5 - y) * 11}deg`);
-    stage.style.setProperty("--photo-y", `${(x - 0.5) * 14}deg`);
-    stage.style.setProperty("--photo-scale", "1.012");
-    stage.style.setProperty("--shine-x", `${x * 100}%`);
-    stage.style.setProperty("--shine-y", `${y * 100}%`);
-    stage.setAttribute("data-tilting", "");
-  }, { passive: true });
-
-  stage.addEventListener("pointerleave", resetPhoto);
-  stage.addEventListener("pointercancel", resetPhoto);
+  window.addEventListener("blur", recenterNetwork);
   toggle.addEventListener("click", () => {
     userEnabled = !userEnabled;
     try { localStorage.setItem(preferenceKey, userEnabled ? "on" : "off"); } catch {}
