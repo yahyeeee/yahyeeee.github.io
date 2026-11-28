@@ -9,16 +9,16 @@
   <meta property="og:title" content="Yahya Abdulqadir | Software Engineer">
   <meta property="og:description" content="Web and app development, selected projects, and the technologies behind them.">
   <meta property="og:url" content="https://yahyeeee.github.io/">
-  <meta property="og:image" content="https://yahyeeee.github.io/assets/desk-workspace.webp">
+  <meta property="og:image" content="https://yahyeeee.github.io/assets/desk-photo.webp">
   <title>Yahya Abdulqadir | Software Engineer</title>
   <link rel="icon" href="assets/avatar.jpg" type="image/jpeg">
-  <link rel="stylesheet" href="styles.css?v=desk-turntable">
+  <link rel="stylesheet" href="styles.css?v=desk-photo">
   <script src="projects.js" defer></script>
   <script src="project-cards.js" defer></script>
   <script src="motion.js?v=orbit-scene" defer></script>
   <script src="contact.js?v=full-name" defer></script>
   <script src="workspace-effects.js?v=desk-turntable" defer></script>
-  <script src="desk-turntable.js" defer></script>
+  <script src="desk-turntable.js?v=desk-photo" defer></script>
 </head>
 <body>
   <canvas class="page-network" aria-hidden="true"></canvas>
@@ -47,13 +47,14 @@
         </div>
       </div>
       <figure class="hero-visual" data-reveal data-slide="right">
-        <div class="workspace-stage desk-stage">
-          <video class="desk-video" poster="assets/desk-workspace.webp" preload="metadata" width="768" height="512"
+        <div class="workspace-stage desk-stage" id="desk-visual">
+          <img class="desk-photo" src="assets/desk-photo.webp" width="2000" height="1333" fetchpriority="high"
+            alt="An open laptop, a notebook and pen, and a cup of black coffee on a wooden desk">
+          <video class="desk-video" poster="assets/desk-workspace.webp" preload="none" width="768" height="512" hidden
             muted playsinline aria-label="A laptop on a foldable stand, an open notebook, and a cup of coffee on a wood desk">
-            <source src="assets/desk-turntable.mp4" type="video/mp4">
-            <img src="assets/desk-workspace.webp" alt="Laptop on a foldable stand beside an open notebook and coffee" width="768" height="512">
+            <source data-src="assets/desk-turntable.mp4" type="video/mp4">
           </video>
-          <div class="coffee-steam" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="coffee-steam" aria-hidden="true" hidden><span></span><span></span><span></span></div>
         </div>
         <figcaption>
           <div class="desk-controls" hidden>
@@ -66,10 +67,7 @@
             </div>
           </div>
           <div class="workspace-caption">
-            <span class="desk-references">
-              <a href="https://grovemade.com/product/wood-laptop-stand/">Wood stand reference</a>
-              <a href="https://assets.durable.eu/dam/media/78/78076/505023_LaptopStandRise_FactSheet_EN_042022_LR.pdf">Folding stand reference</a>
-            </span>
+            <button class="workspace-toggle" type="button" aria-controls="desk-visual" data-desk-view hidden>360° view</button>
             <button class="workspace-toggle" type="button" aria-pressed="true" data-workspace-motion hidden>Motion effects</button>
           </div>
         </figcaption>

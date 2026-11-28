@@ -2,7 +2,11 @@
 
 (() => {
   const stage = document.querySelector(".desk-stage");
+  const photo = stage.querySelector(".desk-photo");
   const video = stage.querySelector("video");
+  const source = video.querySelector("source");
+  const steam = stage.querySelector(".coffee-steam");
+  const view = document.querySelector("[data-desk-view]");
   const controls = document.querySelector(".desk-controls");
   const slider = controls.querySelector("input");
   const readout = controls.querySelector("output");
@@ -22,9 +26,27 @@
   function ready() {
     video.playbackRate = .75;
     stage.setAttribute("data-desk-ready", "");
-    controls.hidden = false;
+    controls.hidden = video.hidden;
     updateAngle(0);
   }
+
+  function showTurntable(active) {
+    photo.hidden = active;
+    video.hidden = !active;
+    steam.hidden = !active;
+    controls.hidden = !active || video.readyState < 1;
+    view.textContent = active ? "Photo view" : "360° view";
+
+    if (!active) {
+      video.pause();
+    } else if (!source.hasAttribute("src")) {
+      source.src = source.dataset.src;
+      video.load();
+    }
+  }
+
+  view.addEventListener("click", () => showTurntable(video.hidden));
+  view.hidden = false;
 
   function seek(angle) {
     const frame = Math.round(angle / degreesPerFrame);
@@ -77,10 +99,14 @@
   });
   video.addEventListener("timeupdate", updateFromVideo);
   video.addEventListener("seeked", updateFromVideo);
-  video.addEventListener("error", () => {
-    controls.hidden = true;
+  function recoverPhoto() {
+    showTurntable(false);
     stage.removeAttribute("data-desk-ready");
-  });
+    view.hidden = true;
+  }
+
+  source.addEventListener("error", recoverPhoto);
+  video.addEventListener("error", recoverPhoto);
   if (video.readyState >= 1) ready();
   else video.addEventListener("loadedmetadata", ready, { once: true });
 })();
