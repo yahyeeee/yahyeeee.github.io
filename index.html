@@ -12,9 +12,10 @@
   <meta property="og:image" content="https://yahyeeee.github.io/assets/development-workspace.webp">
   <title>Yahya Abdulqadir | Software Engineer</title>
   <link rel="icon" href="assets/avatar.jpg" type="image/jpeg">
-  <link rel="stylesheet" href="styles.css?v=hero-3d">
-  <script src="motion.js?v=hero-3d" defer></script>
+  <link rel="stylesheet" href="styles.css?v=orbit-scene">
+  <script src="motion.js?v=orbit-scene" defer></script>
   <script src="contact.js?v=full-name" defer></script>
+  <script src="orbit.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -41,14 +42,23 @@
           <a class="button button-secondary" href="https://github.com/yahyeeee">GitHub profile</a>
         </div>
       </div>
-      <div class="hero-visual" data-reveal data-slide="right">
-        <div class="hero-artwork">
-          <div class="hero-plane">
-            <img src="assets/development-workspace.webp" alt="Illustration of a code editor on a laptop alongside a mobile app dashboard" width="1200" height="900" fetchpriority="high">
-            <span class="hero-reflection" aria-hidden="true"></span>
-          </div>
+      <figure class="hero-visual" data-reveal data-slide="right">
+        <div class="orbit-stage">
+          <img src="assets/development-workspace.webp" alt="A laptop, smartphone, and floating code symbol" width="1200" height="900" fetchpriority="high">
+          <canvas role="img" aria-label="3D laptop, smartphone, code tile, and reflective spheres. Use the rotation slider to see their backs."></canvas>
         </div>
-      </div>
+        <figcaption class="orbit-controls" hidden>
+          <div class="orbit-actions">
+            <button class="orbit-button" type="button" data-play-orbit>Play 360°</button>
+            <button class="orbit-button" type="button" data-show-back>Show back</button>
+          </div>
+          <div class="orbit-range">
+            <label for="orbit-angle">Rotation</label>
+            <input id="orbit-angle" type="range" min="0" max="360" step="1" value="0">
+            <output for="orbit-angle" aria-live="off">0°</output>
+          </div>
+        </figcaption>
+      </figure>
     </section>
 
     <section class="work shell section" id="work" aria-labelledby="work-title">
