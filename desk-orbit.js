@@ -77,7 +77,7 @@
       gl_FragColor = vec4(pow(clamp(lit, 0.0, 1.0), vec3(0.4545)), 1.0);
     }`;
 
-  function createRenderer(gl, mesh) {
+  function createGpuRenderer(gl, mesh, context) {
     const program = gl.createProgram();
     for (const [type, source] of [[gl.VERTEX_SHADER, vertexSource], [gl.FRAGMENT_SHADER, fragmentSource]]) {
       const shader = gl.createShader(type);
@@ -99,6 +99,45 @@
     gl.enableVertexAttribArray(position);
     gl.enableVertexAttribArray(normal);
 
+    const parts = mesh.map(({ vertices, indices, material }) => {
+      const vertexBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+      const indexBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+      return { vertexBuffer, indexBuffer, count: indices.length, material };
+    });
+
+    function render({ right, up, eye, halfWidth, halfHeight, width, height }) {
+      if (gl.canvas.width !== width || gl.canvas.height !== height) {
+        gl.canvas.width = width;
+        gl.canvas.height = height;
+      }
+      gl.viewport(0, 0, width, height);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniform3fv(uniforms.right, right);
+      gl.uniform3fv(uniforms.up, up);
+      gl.uniform3fv(uniforms.eye, eye);
+      gl.uniform2f(uniforms.scale, 1 / halfWidth, 1 / halfHeight);
+
+      for (const { vertexBuffer, indexBuffer, count, material } of parts) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+        gl.vertexAttribPointer(position, 3, gl.SHORT, false, 10, 0);
+        gl.vertexAttribPointer(normal, 3, gl.BYTE, true, 10, 6);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+        gl.uniform3fv(uniforms.color, material.subarray(0, 3));
+        gl.uniform4fv(uniforms.finish, material.subarray(3));
+        gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+      }
+
+      context.clearRect(0, 0, width, height);
+      context.drawImage(gl.canvas, 0, 0);
+    }
+    return { render };
+  }
+
+  function parseMesh(mesh) {
     const data = new DataView(mesh);
     if (data.getUint32(0, false) !== 0x44534b31) throw Error("Invalid workspace model");
     const meshCount = data.getUint32(4, true);
@@ -111,59 +150,146 @@
       const material = new Float32Array(7);
       for (let j = 0; j < material.length; j++) material[j] = data.getFloat32(offset + 8 + j * 4, true);
       offset += 36;
-
-      const vertices = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
-      gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(mesh, offset, vertexBytes), gl.STATIC_DRAW);
+      const vertices = new Uint8Array(mesh, offset, vertexBytes);
       offset += vertexBytes;
-      const indices = gl.createBuffer();
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(mesh, offset, count * 2), gl.STATIC_DRAW);
+      const indices = new Uint16Array(mesh, offset, count);
       offset += count * 2;
-      parts.push({ vertices, indices, count, material });
+      parts.push({ vertices, indices, material });
+    }
+    if (offset !== mesh.byteLength) throw Error("Incomplete workspace model");
+    return parts;
+  }
+
+  function createSoftwareRenderer(parts, context) {
+    const meshes = parts.map(({ vertices, indices, material }) => {
+      const data = new DataView(vertices.buffer, vertices.byteOffset, vertices.byteLength);
+      const points = new Float32Array(vertices.length / 10 * 6);
+      for (let byte = 0, point = 0; byte < vertices.length; byte += 10, point += 6) {
+        for (let i = 0; i < 3; i++) {
+          points[point + i] = data.getInt16(byte + i * 2, true) / 4096;
+          points[point + 3 + i] = data.getInt8(byte + 6 + i) / 127;
+        }
+        points[point + 2] -= 0.04;
+      }
+      return { points, indices, material, projected: new Float32Array(points.length) };
+    });
+    const gamma = Uint8Array.from({ length: 1024 }, (_, i) => Math.round(255 * (i / 1023) ** .4545));
+    const encode = value => gamma[Math.min(1023, Math.max(0, Math.round(value * 1023)))];
+    let image, depth;
+    function shadow(x, y, cx, cy, width, height) {
+      return Math.exp(-1.7 * (((x - cx) / width) ** 2 + ((y - cy) / height) ** 2));
     }
 
-    function render(yaw, pitch) {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      const width = Math.max(1, Math.round(stage.clientWidth * ratio));
-      const height = Math.max(1, Math.round(stage.clientHeight * ratio));
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
+    function render(camera) {
+      const { right, up, eye, halfHeight, width, height } = camera;
+      const scale = height / (2 * halfHeight);
+      if (!image || image.width !== width || image.height !== height) {
+        image = context.createImageData(width, height);
+        depth = new Float32Array(width * height);
       }
-      gl.viewport(0, 0, width, height);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      const pixels = image.data;
+      pixels.fill(0);
+      depth.fill(-Infinity);
 
-      const x = Math.sin(yaw), y = Math.cos(yaw);
-      const rise = Math.sin(pitch), run = Math.cos(pitch);
-      const halfHeight = 2.32 + Math.abs(rise) * 1.06;
-      const halfWidth = halfHeight * width / height;
-      gl.uniform3f(uniforms.right, y, x, 0);
-      gl.uniform3f(uniforms.up, -x * rise, y * rise, run);
-      gl.uniform3f(uniforms.eye, x * run, -y * run, rise);
-      gl.uniform2f(uniforms.scale, 1 / halfWidth, 1 / halfHeight);
+      for (const { points, indices, material, projected } of meshes) {
+        const [red, green, blue, roughness, metal, emission, wood] = material;
+        for (let i = 0; i < points.length; i += 6) {
+          const x = points[i], y = points[i + 1], z = points[i + 2];
+          const nx = points[i + 3], ny = points[i + 4], nz = points[i + 5];
+          projected[i] = width / 2 + (x * right[0] + y * right[1]) * scale;
+          projected[i + 1] = height / 2 - (x * up[0] + y * up[1] + z * up[2]) * scale;
+          projected[i + 2] = x * eye[0] + y * eye[1] + z * eye[2];
+          const screenX = nx * right[0] + ny * right[1];
+          const screenY = nx * up[0] + ny * up[1] + nz * up[2];
+          const screenZ = nx * eye[0] + ny * eye[1] + nz * eye[2];
+          const key = Math.max(0, -.40 * screenX + .64 * screenY + .65 * screenZ);
+          const fill = Math.max(0, .80 * screenX + .23 * screenY + .56 * screenZ);
+          projected[i + 3] = .23 + key * .64 + fill * .20 + emission * .72;
+          projected[i + 4] = Math.max(0, -.254 * screenX + .407 * screenY + .877 * screenZ) ** (62 - 55 * roughness);
+        }
 
-      for (const { vertices, indices, count, material } of parts) {
-        gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
-        gl.vertexAttribPointer(position, 3, gl.SHORT, false, 10, 0);
-        gl.vertexAttribPointer(normal, 3, gl.BYTE, true, 10, 6);
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
-        gl.uniform3fv(uniforms.color, material.subarray(0, 3));
-        gl.uniform4fv(uniforms.finish, material.subarray(3));
-        gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+        for (let i = 0; i < indices.length; i += 3) {
+          const a = indices[i] * 6, b = indices[i + 1] * 6, c = indices[i + 2] * 6;
+          const ax = projected[a], ay = projected[a + 1];
+          const bx = projected[b], by = projected[b + 1];
+          const cx = projected[c], cy = projected[c + 1];
+          const area = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+          if (Math.abs(area) < 0.01) continue;
+          const left = Math.max(0, Math.floor(Math.min(ax, bx, cx)));
+          const top = Math.max(0, Math.floor(Math.min(ay, by, cy)));
+          const rightEdge = Math.min(width - 1, Math.ceil(Math.max(ax, bx, cx)));
+          const bottom = Math.min(height - 1, Math.ceil(Math.max(ay, by, cy)));
+          const stepA = (by - cy) / area, stepB = (cy - ay) / area;
+          const tabletop = wood === 1 && points[a + 2] > -.072 && points[a + 5] > .65;
+          const az = projected[a + 2], bz = projected[b + 2], cz = projected[c + 2];
+          const ad = projected[a + 3], bd = projected[b + 3], cd = projected[c + 3];
+          const ag = projected[a + 4], bg = projected[b + 4], cg = projected[c + 4];
+          for (let row = top; row <= bottom; row++) {
+            const y = row + .5 - cy;
+            const x = left + .5 - cx;
+            let wa = (stepA * x + (cx - bx) / area * y);
+            let wb = (stepB * x + (ax - cx) / area * y);
+            for (let column = left, pixel = row * width + left; column <= rightEdge; column++, pixel++, wa += stepA, wb += stepB) {
+              const wc = 1 - wa - wb;
+              if (wa < -.00001 || wb < -.00001 || wc < -.00001) continue;
+              const z = wa * az + wb * bz + wc * cz;
+              if (z <= depth[pixel]) continue;
+              depth[pixel] = z;
+              let light = wa * ad + wb * bd + wc * cd;
+              const gloss = wa * ag + wb * bg + wc * cg;
+              if (wood) {
+                const mx = wa * points[a] + wb * points[b] + wc * points[c];
+                const my = wa * points[a + 1] + wb * points[b + 1] + wc * points[c + 1];
+                const mz = wa * points[a + 2] + wb * points[b + 2] + wc * points[c + 2];
+                const crossGrain = mz < -.25 ? (mx + my) * 28 : my * 40 + mz * 38;
+                const ripple = Math.sin(mx * 2.4 + crossGrain * .16);
+                light *= .87 + .065 * Math.sin(crossGrain + ripple * 1.6) + .028 * Math.sin(crossGrain * 2.4);
+                if (tabletop) {
+                  light *= 1 - .29 * shadow(mx, my, -.17, .22, 1.21, .88)
+                    - .29 * shadow(mx, my, 1.49, -.79, .49, .49)
+                    - .23 * shadow(mx, my, -1.72, -.94, .79, .57);
+                }
+              }
+              const i = pixel * 4;
+              pixels[i] = encode(red * light + gloss * (.18 * (1 - metal) + red * .7 * metal));
+              pixels[i + 1] = encode(green * light + gloss * (.18 * (1 - metal) + green * .7 * metal));
+              pixels[i + 2] = encode(blue * light + gloss * (.18 * (1 - metal) + blue * .7 * metal));
+              pixels[i + 3] = 255;
+            }
+          }
+        }
       }
-
-      // Anchor the CSS steam to the projected top of the cup.
-      const cupX = 1.49, cupY = -0.79, centeredCupZ = 0.42;
-      const steamX = (cupX * y + cupY * x) / halfWidth;
-      const steamY = (-cupX * x * rise + cupY * y * rise + centeredCupZ * run) / halfHeight;
-      const behindLaptop = cupX * x - cupY * y < -0.48 && Math.abs(steamX) < 0.22;
-      steam.hidden = rise < -0.10 || behindLaptop;
-      steam.style.left = `${50 + steamX * 50}%`;
-      steam.style.top = `${50 - steamY * 50}%`;
+      context.putImageData(image, 0, 0);
     }
+    return { render, software: true };
+  }
 
-    return { render };
+  function paint(moving) {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const cap = renderer.software ? (moving ? 540 : 960) : Infinity;
+    const width = Math.max(1, Math.round(Math.min(stage.clientWidth * ratio, cap)));
+    const height = Math.max(1, Math.round(width * stage.clientHeight / stage.clientWidth));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    const x = Math.sin(yaw), y = Math.cos(yaw);
+    const rise = Math.sin(pitch), run = Math.cos(pitch);
+    const halfHeight = 2.32 + Math.abs(rise) * 1.06;
+    const halfWidth = halfHeight * width / height;
+    renderer.render({
+      right: [y, x, 0], up: [-x * rise, y * rise, run],
+      eye: [x * run, -y * run, rise], halfWidth, halfHeight, width, height
+    });
+
+    // Anchor the CSS steam to the projected top of the cup.
+    const cupX = 1.49, cupY = -0.79, centeredCupZ = 0.42;
+    const steamX = (cupX * y + cupY * x) / halfWidth;
+    const steamY = (-cupX * x * rise + cupY * y * rise + centeredCupZ * run) / halfHeight;
+    const behindLaptop = cupX * x - cupY * y < -0.48 && Math.abs(steamX) < 0.22;
+    steam.hidden = rise < -0.10 || behindLaptop;
+    steam.style.left = `${50 + steamX * 50}%`;
+    steam.style.top = `${50 - steamY * 50}%`;
   }
 
   const initialYaw = 0.35;
@@ -198,7 +324,7 @@
       yaw = targetYaw;
       pitch = targetPitch;
     }
-    renderer.render(yaw, pitch);
+    paint(moving || Boolean(spinStart));
     if (moving || spinStart) queueDraw();
   }
 
@@ -222,13 +348,32 @@
   }
 
   async function loadRenderer() {
-    const gl = canvas.getContext("webgl", { antialias: true, alpha: true, depth: true });
-    if (!gl) throw Error("Interactive 3D requires WebGL");
+    const context = canvas.getContext("2d");
+    if (!context) throw Error("Canvas is unavailable");
     const response = await fetch("assets/workspace-mesh.bin.gz");
-    if (!response.ok || !response.body) throw Error("Could not open the workspace model");
-    const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
-    const mesh = await new Response(stream).arrayBuffer();
-    return createRenderer(gl, mesh);
+    if (!response.ok) throw Error("Could not open the workspace model");
+    let buffer = await response.arrayBuffer();
+    if (new DataView(buffer).getUint16(0) === 0x1f8b) {
+      const stream = new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"));
+      buffer = await new Response(stream).arrayBuffer();
+    }
+    const mesh = parseMesh(buffer);
+    const graphics = document.createElement("canvas");
+    const gl = graphics.getContext("webgl", { antialias: true, alpha: true, depth: true });
+    if (gl) {
+      try {
+        const gpu = createGpuRenderer(gl, mesh, context);
+        graphics.addEventListener("webglcontextlost", () => {
+          renderer = createSoftwareRenderer(mesh, context);
+          pending = Promise.resolve(renderer);
+          queueDraw();
+        }, { once: true });
+        return gpu;
+      } catch (error) {
+        console.warn("Using the workspace's software renderer.", error);
+      }
+    }
+    return createSoftwareRenderer(mesh, context);
   }
 
   function showPhoto() {
@@ -261,7 +406,8 @@
       status.textContent = "Click, drag, or use the arrow keys to rotate.";
       queueDraw();
       if (document.activeElement === view) canvas.focus({ preventScroll: true });
-    } catch {
+    } catch (error) {
+      console.warn("Could not render the interactive workspace.", error);
       pending = undefined;
       showPhoto();
       status.textContent = "The 3D workspace is unavailable in this browser.";
@@ -338,12 +484,6 @@
     else if (event.key === "Home") face(false);
     else return;
     event.preventDefault();
-  });
-  canvas.addEventListener("webglcontextlost", event => {
-    event.preventDefault();
-    pending = undefined;
-    showPhoto();
-    status.textContent = "The 3D view was interrupted. Select 360° view to try again.";
   });
 
   spin.addEventListener("click", () => {
