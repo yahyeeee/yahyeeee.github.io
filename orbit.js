@@ -311,8 +311,8 @@
 
       const world = rotate("y",angle - 15);
       const laptopRoot = turn(offset(world,-.74,.31 + Math.sin(time*.95)*.04,-.08),"y",8);
-      const phoneRoot = turn(turn(offset(world,1.03,1.03 + Math.sin(time*1.6+.7)*.095,.49),"y",-15 + Math.sin(time*1.5)*10),"z",-8);
-      const tileRoot = turn(turn(offset(world,1.01,2.23 + Math.sin(time*1.38)*.14,-.71),"y",22 + 20*Math.sin(time*1.3)),"z",9);
+      const phoneRoot = turn(turn(offset(world,1.48,1.03 + Math.sin(time*1.6+.7)*.095,.49),"y",-15 + Math.sin(time*1.5)*10),"z",-8);
+      const tileRoot = turn(turn(offset(world,.45,2.23 + Math.sin(time*1.38)*.14,-.71),"y",22 + 20*Math.sin(time*1.3)),"z",9);
       const orbs = [
         [offset(world,-2.0,.30 + .11*Math.sin(time*1.8),.38),.23,[.18,.46,.32]],
         [offset(world,1.86,.37+.12*Math.sin(time*1.7+.8),-.46),.19,[.20,.40,.31]],
