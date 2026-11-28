@@ -275,10 +275,16 @@
     }
     const x = Math.sin(yaw), y = Math.cos(yaw);
     const rise = Math.sin(pitch), run = Math.cos(pitch);
-    const halfHeight = 2.32 + Math.abs(rise) * 1.06;
+    const up = [-x * rise, y * rise, run];
+    const across = Math.abs(up[0]), along = Math.abs(up[1]);
+    // Fit the tabletop, legs, and raised laptop as the viewing angle changes.
+    const tabletop = across * 2.87 + along * 1.80;
+    const legs = across * 2.74 + along * 1.66 + run * 2.11;
+    const laptop = across * 1.38 + along * 1.30 + run * 2.20;
+    const halfHeight = Math.max(2.53, tabletop, legs, laptop) + 0.20;
     const halfWidth = halfHeight * width / height;
     renderer.render({
-      right: [y, x, 0], up: [-x * rise, y * rise, run],
+      right: [y, x, 0], up,
       eye: [x * run, -y * run, rise], halfWidth, halfHeight, width, height
     });
 
